@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujos de Proceso - AutoParts Connect</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Mermaid JS para renderizar diagramas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    <!-- Fuente -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Centrar los diagramas en la página */
+        .mermaid { display: flex; justify-content: center; margin-bottom: 2rem; }
+        .diagram-section { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; padding: 2rem; margin-bottom: 2rem; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Encabezado -->
+    <header class="bg-blue-900 text-white p-6 shadow-lg">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-3xl font-bold">AutoParts Connect 🛠️</h1>
+            <p class="text-blue-200 mt-2">Diagramas de Flujo Oficiales (Lógica de Negocio - Vista Unificada)</p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-6xl mx-auto p-6 my-8">
+        
+        <!-- Diagrama 1: Solicitud y Match -->
+        <div class="diagram-section" id="flow-match">
+            <div class="mb-6 border-b pb-4">
+                <h2 class="text-2xl font-bold text-slate-800">1. Flujo Maestro: De la Solicitud al Match 🔍</h2>
+                <p class="text-slate-500 mt-2">Muestra la interacción entre Cliente, Horario Laboral, Moderador y la Competencia de Precios.</p>
+            </div>
+            <div class="mermaid overflow-x-auto">
+                graph TD
+                    %% Nodos
+                    Start((Inicio Cliente))
+                    C_Solicitud["Cliente: Crea Solicitud\n(Detalles + Fotos)"]
+                    Sys_Horario{"¿Es Horario Laboral?\nL-V 7am-7pm"}
+                    State_Pausa["Estado: EN PAUSA"]
+                    State_Abierta["Estado: ABIERTA"]
+                    Sys_Difusion["Servidor: Difusión Anónima\na Comercios"]
+                    
+                    subgraph Comercio_Action [Panel del Comercio]
+                        Com_Check{"¿Tiene el Repuesto?"}
+                        Com_Oferta["Crea Oferta Inicial\n(Precio Base + Fotos)"]
+                        State_Mod["Estado: PENDIENTE MODERACIÓN"]
+                    end
+
+                    subgraph Admin_Action [Moderación Interna]
+                        Adm_Check{"¿Fotos Válidas?\nSin datos contacto"}
+                        Adm_Rechazo[Rechazar Oferta]
+                        Adm_Aprobar[Aprobar Oferta]
+                    end
+
+                    State_Aprobada["Estado: APROBADA"]
+                    
+                    subgraph Competencia_Viva [Competencia en Tiempo Real 24/7]
+                        Com_View["Comercio: Ve Precios de Rivales"]
+                        Com_Update["Comercio: Ajusta Precio"]
+                        Cli_View["Cliente: Recibe Matches"]
+                        Cli_Filter["Cliente: Rechaza/Filtra"]
+                        Cli_Buy((CLIENTE COMPRA))
+                    end
+
+                    %% Conexiones
+                    Start --> C_Solicitud
+                    C_Solicitud --> Sys_Horario
+                    Sys_Horario -->|"No"| State_Pausa
+                    State_Pausa -->|"Esperar 7:00 AM"| State_Abierta
+                    Sys_Horario -->|"Sí"| State_Abierta
+                    State_Abierta --> Sys_Difusion
+                    Sys_Difusion --> Com_Check
+                    Com_Check -->|"No"| End1((Ignorar))
+                    Com_Check -->|"Sí"| Com_Oferta
+                    Com_Oferta --> State_Mod
+                    State_Mod --> Adm_Check
+                    Adm_Check -->|"No"| Adm_Rechazo
+                    Adm_Rechazo --> Com_Oferta
+                    Adm_Check -->|"Sí"| Adm_Aprobar
+                    Adm_Aprobar --> State_Aprobada
+                    State_Aprobada --> Cli_View
+                    State_Aprobada --> Com_View
+                    Com_View --> Com_Update
+                    Com_Update --> Cli_View
+                    Cli_View --> Cli_Filter
+                    Cli_View --> Cli_Buy
+
+                    %% Estilos
+                    classDef actor fill:#e0f2fe,stroke:#0284c7,stroke-width:2px;
+                    classDef system fill:#f1f5f9,stroke:#64748b,stroke-width:2px,stroke-dasharray: 5 5;
+                    classDef state fill:#dcfce7,stroke:#16a34a,stroke-width:2px;
+                    classDef critical fill:#fee2e2,stroke:#ef4444,stroke-width:2px;
+
+                    class Start,Cli_Buy actor;
+                    class Sys_Horario,Sys_Difusion system;
+                    class State_Abierta,State_Aprobada state;
+                    class Adm_Rechazo critical;
+            </div>
+        </div>
+
+        <!-- Diagrama 2: Logística y Pagos -->
+        <div class="diagram-section" id="flow-logistica">
+            <div class="mb-6 border-b pb-4">
+                <h2 class="text-2xl font-bold text-slate-800">2. Flujo Logístico: Escrow y Entrega 🚚</h2>
+                <p class="text-slate-500 mt-2">Detalle de cómo se mueve el dinero y el producto, asegurando la garantía.</p>
+            </div>
+            <div class="mermaid overflow-x-auto">
+                graph TD
+                    %% Nodos
+                    Pago_Cli["Cliente: Paga Total\n(Producto + Delivery)"]
+                    Escrow_In[("Servidor: Retiene 100%")]
+                    Ord_Creada["Orden: Asignación Pendiente"]
+                    
+                    subgraph "Motorizado y Ruta"
+                        Moto_App["App Motorizado: Suena Alerta"]
+                        Moto_Accept{"¿Acepta?"}
+                        Moto_Go["Motorizado: En Camino al Comercio"]
+                    end
+
+                    subgraph "En el Comercio"
+                        Moto_Arrive["Llegada al Comercio"]
+                        Moto_Pics["Motorizado: Toma Fotos Producto"]
+                        Cli_Confirm{"¿Cliente Aprueba Fotos?"}
+                        Moto_Pickup["Retiro Confirmado"]
+                    end
+
+                    subgraph "Al Cliente"
+                        Moto_Client["En Camino al Cliente"]
+                        Moto_ArriveCli["Motorizado: 'Ya Llegué'"]
+                        Moto_Handover["Entrega Física"]
+                        Cli_FinalOK{"¿Cliente Recibe?"}
+                    end
+
+                    subgraph "Liberación de Fondos"
+                        Escrow_Out[("Servidor: Libera Pagos")]
+                        Pay_Comercio["Comercio: Recibe 97%"]
+                        Pay_Moto["Motorizado: Recibe 70% Delivery"]
+                        Pay_App["App: Gana 3% Venta + 30% Delivery"]
+                        End_Calif["Calificación Mutua"]
+                    end
+
+                    %% Conexiones
+                    Pago_Cli --> Escrow_In
+                    Escrow_In --> Ord_Creada
+                    Ord_Creada --> Moto_App
+                    Moto_App --> Moto_Accept
+                    Moto_Accept -->|"No"| Ord_Creada
+                    Moto_Accept -->|"Sí"| Moto_Go
+                    Moto_Go --> Moto_Arrive
+                    Moto_Arrive --> Moto_Pics
+                    Moto_Pics --> Cli_Confirm
+                    Cli_Confirm -->|"No - Disputa"| EndCancel(("Cancelar/Sanción"))
+                    Cli_Confirm -->|"Sí"| Moto_Pickup
+                    Moto_Pickup --> Moto_Client
+                    Moto_Client --> Moto_ArriveCli
+                    Moto_ArriveCli --> Moto_Handover
+                    Moto_Handover --> Cli_FinalOK
+                    Cli_FinalOK -->|"Sí"| Escrow_Out
+                    Escrow_Out --> Pay_Comercio
+                    Escrow_Out --> Pay_Moto
+                    Escrow_Out --> Pay_App
+                    Pay_App --> End_Calif
+
+                    %% Estilos
+                    classDef money fill:#fef9c3,stroke:#eab308,stroke-width:2px;
+                    classDef moto fill:#f3e8ff,stroke:#9333ea,stroke-width:2px;
+                    
+                    class Pago_Cli,Escrow_In,Escrow_Out,Pay_Comercio,Pay_Moto,Pay_App money;
+                    class Moto_Go,Moto_Arrive,Moto_Client,Moto_ArriveCli moto;
+            </div>
+        </div>
+
+        <!-- Diagrama 3: Sanciones y Cancelación -->
+        <div class="diagram-section" id="flow-sanciones">
+            <div class="mb-6 border-b pb-4">
+                <h2 class="text-2xl font-bold text-slate-800">3. Lógica de Sanciones y Cancelación ⚖️</h2>
+                <p class="text-slate-500 mt-2">Reglas automáticas para penalizar cancelaciones y mala reputación.</p>
+            </div>
+            <div class="mermaid overflow-x-auto">
+                graph TD
+                    Start[Evento]
+                    
+                    subgraph "Caso Motorizado"
+                        Evt_Moto["Motorizado: Cancela Orden Aceptada"]
+                        Pen_Time["Sistema: Bloqueo 2 Horas"]
+                        Pen_Money["Sistema: Marca 'Siguiente Orden Penalizada'"]
+                        Next_Job["Realiza Siguiente Orden"]
+                        Split_Money["Pago: 50% App / 50% Motorizado"]
+                        Reset["Sistema: Restablece Estado"]
+                    end
+
+                    subgraph "Caso Cliente"
+                        Evt_Cli["Cliente: Cancela Orden"]
+                        Check_Status{"¿Estado Logístico?"}
+                        Stat_Pre["Antes del Retiro"]
+                        Stat_Post["Después del Retiro"]
+                        Ref_Parcial["Reembolso Parcial\nDevuelve Venta + 30% Delivery\n(Cobra 70% para Motorizado)"]
+                        No_Cancel["No se puede Cancelar\nSolo Disputa en Entrega."]
+                    end
+
+                    subgraph "Baja Calificación"
+                        Evt_Star["Usuario Recibe Calificación"]
+                        Calc_Avg{"¿Promedio <= 2?"}
+                        Ban_Temp["Suspensión Automática: 2 Días"]
+                        Appel["Usuario: Apela a Soporte"]
+                        Admin_Dec{"Decisión Admin"}
+                        Lift_Ban["Levantar Sanción"]
+                        Keep_Ban["Mantener Sanción"]
+                    end
+
+                    %% Conexiones Moto
+                    Start --> Evt_Moto
+                    Evt_Moto --> Pen_Time
+                    Pen_Time --> Pen_Money
+                    Pen_Money --> Next_Job
+                    Next_Job --> Split_Money
+                    Split_Money --> Reset
+
+                    %% Conexiones Cliente
+                    Start --> Evt_Cli
+                    Evt_Cli --> Check_Status
+                    Check_Status --> Stat_Pre
+                    Check_Status --> Stat_Post
+                    Stat_Pre --> Ref_Parcial
+                    Stat_Post --> No_Cancel
+
+                    %% Conexiones Reputación
+                    Start --> Evt_Star
+                    Evt_Star --> Calc_Avg
+                    Calc_Avg -->|"Sí"| Ban_Temp
+                    Ban_Temp --> Appel
+                    Appel --> Admin_Dec
+                    Admin_Dec -->|"Perdón"| Lift_Ban
+                    Admin_Dec -->|"Culpable"| Keep_Ban
+
+                    classDef bad fill:#fee2e2,stroke:#ef4444,stroke-width:2px;
+                    class Pen_Time,Pen_Money,Split_Money,Ref_Parcial,Ban_Temp bad;
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script de Inicialización de Mermaid -->
+    <script>
+        // Inicializar Mermaid en la carga para renderizar todos los diagramas
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            flowchart: { curve: 'basis' } 
+        });
+    </script>
+</body>
+</html>
