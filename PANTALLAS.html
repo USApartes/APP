@@ -1,0 +1,625 @@
+import React, { useState } from 'react';
+import { 
+    Truck, Store, User, Plus, Tag, Euro, Clock, Check, List, Phone, MapPin, 
+    CreditCard, DollarSign, Camera, Zap, LogIn, Lock, Home, Package, ShoppingCart, 
+    Car, ListChecks, ChevronDown
+} from 'lucide-react';
+
+// ====================================================================
+// 1. ESTILOS Y MARCO DEL TELÉFONO
+// ====================================================================
+
+const AppStyles = {
+    header: 'flex items-center justify-between p-4 border-b border-gray-100 shadow-sm bg-white',
+    body: 'p-4 overflow-y-auto h-[calc(100%-60px)]',
+    card: 'bg-white p-4 rounded-xl shadow-lg mb-4 border border-gray-100',
+    button: 'w-full py-3 rounded-xl font-bold transition-all duration-200 shadow-lg text-sm',
+    input: 'w-full p-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500',
+    // Estilos específicos de las pestañas
+    tabButton: (isActive, color) => `px-6 py-3 font-semibold text-lg transition-colors duration-200 rounded-t-lg 
+        ${isActive 
+            ? `bg-white border-b-4 border-${color}-600 text-${color}-600 shadow-inner` 
+            : `text-gray-500 hover:text-${color}-500 bg-gray-100 hover:bg-white`}`
+};
+
+/**
+ * Componente que simula el marco de un dispositivo móvil.
+ */
+const MobileFrame = ({ children, role, step }) => (
+    <div className="flex justify-center items-center p-8 bg-slate-100 my-8">
+        <div className="relative w-full max-w-sm h-[700px] bg-black rounded-[40px] shadow-2xl overflow-hidden">
+            {/* Elementos del Marco del Teléfono */}
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-black rounded-b-xl z-20"></div>
+            <div className="absolute top-6 left-6 w-2 h-2 bg-gray-600 rounded-full z-20"></div>
+            <div className="absolute top-6 right-6 w-2 h-2 bg-gray-600 rounded-full z-20"></div>
+
+            {/* Pantalla de la Aplicación (Contenido) */}
+            <div className="w-full h-full bg-slate-50 relative z-10 pt-10">
+                <div className="absolute top-0 left-0 right-0 h-10 bg-black flex items-center justify-center">
+                    <span className="text-xs text-green-400 font-mono">9:41 AM</span>
+                </div>
+                {children}
+            </div>
+
+            {/* Etiqueta de paso */}
+            <div className="absolute top-1/2 -left-32 transform -translate-y-1/2 rotate-90 origin-top-left p-2 bg-gray-800 text-white text-xs font-mono rounded-b-lg shadow-xl">
+                {role} | PASO {step}
+            </div>
+
+            {/* Botón de Inicio (Home Indicator) */}
+            <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gray-700 rounded-full"></div>
+        </div>
+    </div>
+);
+
+// ====================================================================
+// 2. VISTAS DETALLADAS DEL FLUJO DEL CLIENTE (ACTUALIZADAS)
+// ====================================================================
+
+// C1. Login y Registro (Ahora con datos personales)
+const ClientRegisterScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-blue-800 flex items-center"><User size={20} className="mr-2"/> AutoParts Connect</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card}>
+                <h3 className="text-2xl font-extrabold text-slate-800 mb-6">Regístrate como Cliente</h3>
+                
+                {/* Campos de Registro Personal */}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                <input type="text" placeholder="Juan Pérez" className={AppStyles.input + ' mb-3'} />
+
+                <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                <input type="tel" placeholder="+34 600 000 000" className={AppStyles.input + ' mb-3'} />
+                
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input type="email" placeholder="email@ejemplo.com" className={AppStyles.input + ' mb-3'} />
+                
+                <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                <input type="password" placeholder="********" className={AppStyles.input + ' mb-6'} />
+
+                <button className={AppStyles.button + ' bg-blue-600 text-white'}>
+                    <Lock size={16} className="inline mr-2"/> Confirmar Registro
+                </button>
+            </div>
+            
+            <div className={AppStyles.card + ' mt-4'}>
+                 <h3 className="text-xl font-bold text-slate-800 mb-4">¿Ya tienes cuenta?</h3>
+                 <button className={AppStyles.button + ' bg-blue-100 text-blue-600'}>
+                    <LogIn size={16} className="inline mr-2"/> Iniciar Sesión
+                </button>
+            </div>
+
+            <p className="text-center text-xs text-slate-500 mt-4">Tu forma más rápida de encontrar repuestos.</p>
+        </div>
+    </>
+);
+
+// C2. Creación de Solicitud (Dirección, Vehículo Completo, Repuesto y Fotos)
+const ClientOrderCreation = () => {
+    const [saveToGarage, setSaveToGarage] = useState(true);
+
+    return (
+        <>
+            <header className={AppStyles.header}>
+                <h1 className="text-xl font-bold text-blue-800 flex items-center"><Plus size={20} className="mr-2"/> Nueva Solicitud</h1>
+            </header>
+            <div className={AppStyles.body}>
+                <div className={AppStyles.card}>
+                    <h3 className="text-lg font-bold text-slate-700 mb-4 flex items-center"><MapPin size={18} className="mr-2 text-red-500"/> 1. Dirección de Entrega</h3>
+                    
+                    <div className="p-3 mb-4 bg-red-50 border border-red-200 rounded-lg flex justify-between items-center cursor-pointer">
+                        <span className="font-semibold text-red-800 text-sm">C/ Alcalá 123, 28009 Madrid</span>
+                        <ChevronDown size={18} className="text-red-600"/>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-slate-700 mb-4 flex items-center"><Car size={18} className="mr-2 text-blue-500"/> 2. Datos del Vehículo</h3>
+                    <p className="text-xs text-slate-500 mb-3">Necesitamos estos datos para asegurar la compatibilidad.</p>
+                    
+                    {/* Más campos para el vehículo */}
+                    <input type="text" placeholder="Marca (Ej: Toyota)" className={AppStyles.input + ' mb-3'} />
+                    <input type="text" placeholder="Modelo y Año (Ej: Corolla 2018)" className={AppStyles.input + ' mb-3'} />
+                    <input type="text" placeholder="Motor/Cilindrada (Ej: 1.8L 4 Cilindros)" className={AppStyles.input + ' mb-3'} />
+                    <input type="text" placeholder="Tipo de Transmisión (Ej: Automática)" className={AppStyles.input + ' mb-3'} />
+                    <input type="text" placeholder="VIN (Opcional, 17 caracteres)" className={AppStyles.input + ' mb-3'} />
+
+                    {/* Checkbox para guardar en el Garage */}
+                    <div className="flex items-center justify-between mt-3 mb-6 p-2 bg-slate-50 rounded-lg border">
+                        <label htmlFor="save-garage" className="text-sm font-medium text-slate-700 flex items-center">
+                            <ListChecks size={16} className="mr-2 text-green-600"/>
+                            Añadir este vehículo a mi Garage
+                        </label>
+                        <input 
+                            type="checkbox" 
+                            id="save-garage" 
+                            checked={saveToGarage} 
+                            onChange={() => setSaveToGarage(!saveToGarage)}
+                            className="h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                    </div>
+
+                    <h3 className="text-lg font-bold text-slate-700 mb-4 flex items-center"><Tag size={18} className="mr-2 text-orange-500"/> 3. Detalle del Repuesto</h3>
+                    <input type="text" placeholder="Nombre del Repuesto (Ej: Faro Delantero Derecho)" className={AppStyles.input + ' mb-6'} />
+
+                    <h3 className="text-lg font-bold text-slate-700 mb-4 flex items-center"><Camera size={18} className="mr-2 text-pink-500"/> 4. Fotos</h3>
+                    <div className="flex justify-center items-center h-20 border-2 border-dashed border-gray-300 rounded-lg text-gray-500">
+                        <Camera size={24} className="mr-2"/> Subir Fotos del Repuesto
+                    </div>
+                </div>
+
+                <button className={AppStyles.button + ' bg-blue-600 text-white mt-4'}>
+                    Enviar a Competencia
+                </button>
+            </div>
+        </>
+    );
+};
+
+// C3. Solicitud en Competencia (Matches y Mejor Oferta) - Paso ahora etiquetado como C3
+const ClientCompetitionScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-blue-800 flex items-center"><ShoppingCart size={20} className="mr-2"/> Mi Orden #1234</h1>
+            <Check size={20} className="text-green-500"/>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-blue-500 text-white p-5'}>
+                <p className="text-sm font-light">Estado de tu solicitud:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <Clock size={24} className="mr-2"/> EN COMPETENCIA
+                </h3>
+                <p className="text-sm mt-2">¡Tienes 6 ofertas activas! La competencia está en el 3er día.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <p className="font-semibold text-blue-600">Mejor Oferta Recibida:</p>
+                <p className="text-3xl font-extrabold text-green-600 mt-1">€95.00</p>
+                <p className="text-xs text-slate-400">Incluye Delivery. Comercio A (4.8 estrellas)</p>
+            </div>
+
+            <button className={AppStyles.button + ' bg-green-500 text-white mt-4'}>
+                Comprar Oferta de €95.00
+            </button>
+            <button className={AppStyles.button + ' bg-blue-100 text-blue-600 mt-3'}>
+                Ver 5 Ofertas Alternativas
+            </button>
+        </div>
+    </>
+);
+
+// C4. Pantalla de Pago (Escrow) - Paso ahora etiquetado como C4
+const ClientPaymentScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-blue-800 flex items-center"><CreditCard size={20} className="mr-2"/> Finalizar Compra</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card}>
+                <h3 className="text-xl font-bold text-slate-700 mb-4">Resumen del Pedido</h3>
+                <div className="space-y-2 text-sm text-slate-600">
+                    <p className="flex justify-between">
+                        <span className="font-semibold">Faro Delantero Derecho:</span>
+                        <span>€85.00</span>
+                    </p>
+                    <p className="flex justify-between">
+                        <span className="font-semibold">Costo de Delivery:</span>
+                        <span>€10.00</span>
+                    </p>
+                    <div className="border-t border-dashed my-2"></div>
+                    <p className="flex justify-between text-lg font-extrabold text-green-600">
+                        <span>Total a Pagar (Escrow):</span>
+                        <span>€95.00</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div className={AppStyles.card + ' bg-yellow-50 text-yellow-800'}>
+                <p className="font-bold flex items-center mb-1"><Lock size={16} className="mr-2"/> Pago Seguro (Escrow)</p>
+                <p className="text-sm">Tu dinero será retenido y solo se liberará al comercio cuando confirmes la recepción y validación del producto.</p>
+            </div>
+
+            <button className={AppStyles.button + ' bg-green-600 text-white mt-4'}>
+                Pagar €95.00 con Tarjeta
+            </button>
+        </div>
+    </>
+);
+
+// C5. Confirmación de Entrega - Paso ahora etiquetado como C5
+const ClientCompletionScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-blue-800 flex items-center"><Home size={20} className="mr-2"/> Entrega</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-green-500 text-white p-5'}>
+                <p className="text-sm font-light">Estado de Entrega:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <Check size={24} className="mr-2"/> ¡PRODUCTO ENTREGADO!
+                </h3>
+                <p className="text-sm mt-2">Motorizado te espera afuera. Por favor, verifica el repuesto.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-4">Confirmación Final</h3>
+                <p className="mb-4 text-sm text-slate-600">
+                    ¿El Faro Delantero Derecho es correcto y está en buen estado?
+                </p>
+
+                <button className={AppStyles.button + ' bg-blue-600 text-white'}>
+                    Sí, Confirmo la Recepción
+                </button>
+                <button className={AppStyles.button + ' bg-red-100 text-red-600 mt-3'}>
+                    Tengo una Disputa (No Correcto)
+                </button>
+            </div>
+        </div>
+    </>
+);
+
+// ====================================================================
+// 2. VISTAS DETALLADAS DEL FLUJO DEL COMERCIO Y MOTORIZADO (SIN CAMBIOS)
+// ====================================================================
+
+// --- Comercio Screens (T) ---
+const ComercioListScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-green-800 flex items-center"><Store size={20} className="mr-2"/> Mi Comercio</h1>
+            <Zap size={20} className="text-yellow-500"/>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-green-50 text-green-800 p-5'}>
+                <p className="text-sm font-light">Reputación y Solicitudes:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    4.9 ⭐ (Excelente)
+                </h3>
+                <p className="text-sm mt-2">4 Solicitudes Anónimas en tu zona.</p>
+            </div>
+
+            {/* Solicitud 1: Nueva y Pendiente de Oferta */}
+            <div className={AppStyles.card + ' border-l-4 border-red-500'}>
+                <p className="text-xs font-semibold text-red-500 mb-1">Nueva Solicitud - ⚡ Urgente</p>
+                <h3 className="text-lg font-bold text-slate-700">Bomba de Agua (Renault Clio)</h3>
+                <p className="text-sm text-slate-500 mt-1 flex items-center"><MapPin size={14} className="mr-1"/> A 5 km de tu ubicación</p>
+                <button className="px-4 py-2 mt-3 text-sm rounded-full bg-red-500 text-white font-semibold">
+                    <Tag size={16} className="inline mr-1"/> Crear Oferta
+                </button>
+            </div>
+
+            {/* Solicitud 2: Ya Ofertada y en Competencia */}
+            <div className={AppStyles.card + ' border-l-4 border-blue-500'}>
+                <p className="text-xs font-semibold text-blue-500 mb-1">En Competencia</p>
+                <h3 className="text-lg font-bold text-slate-700">Faro Delantero D. (Toyota)</h3>
+                <p className="text-sm text-slate-500 mt-1">Tu Precio: €100.00 / Mejor Precio: €95.00</p>
+                <button className="px-4 py-2 mt-3 text-sm rounded-full bg-blue-500 text-white font-semibold">
+                    <Euro size={16} className="inline mr-1"/> Ajustar Precio
+                </button>
+            </div>
+        </div>
+    </>
+);
+
+const ComercioOfferScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-green-800 flex items-center"><Tag size={20} className="mr-2"/> Ofertar</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-4">Repuesto: Faro Delantero D.</h3>
+                <p className="text-sm text-slate-500 mb-4">El cliente espera la mejor oferta en los próximos 12 minutos.</p>
+
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tu Precio de Venta (sin Delivery)</label>
+                <div className="flex mb-4">
+                    <span className="inline-flex items-center px-3 text-gray-500 bg-gray-100 border border-r-0 border-gray-300 rounded-l-lg">€</span>
+                    <input type="number" value="85.00" readOnly className={AppStyles.input + ' rounded-l-none'} />
+                </div>
+                
+                <label className="block text-sm font-medium text-gray-700 mb-1">Comisión App (3%):</label>
+                <div className="text-lg font-semibold text-red-500 mb-4">-€2.55</div>
+
+                <label className="block text-sm font-medium text-gray-700 mb-1">Ganancia Neta Estimada:</label>
+                <div className="text-2xl font-extrabold text-green-600">€82.45</div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-green-600 text-white mt-4'}>
+                Actualizar/Enviar Oferta
+            </button>
+        </div>
+    </>
+);
+
+const ComercioFinalizedScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-green-800 flex items-center"><Check size={20} className="mr-2"/> Venta Exitosa</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-green-500 text-white p-5'}>
+                <p className="text-sm font-light">Estado de Pago:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <DollarSign size={24} className="mr-2"/> PAGO EN PROCESO (ESCROW)
+                </h3>
+                <p className="text-sm mt-2">El motorizado ya retiró el producto. El cliente está esperando.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-3">Tu Venta #1234</h3>
+                <p className="text-sm text-slate-600 mb-1">Monto Retenido: €85.00 (Neto)</p>
+                <p className="text-sm text-slate-600">Se liberará automáticamente una vez que el cliente confirme la recepción.</p>
+                
+                <div className="border-t mt-4 pt-4">
+                    <p className="font-semibold text-green-600">Siguiente Acción:</p>
+                    <p className="text-sm text-slate-700">Asegúrate de tener más repuestos listos para ofertar.</p>
+                </div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-blue-100 text-blue-600 mt-4'}>
+                Ver Historial de Órdenes
+            </button>
+        </div>
+    </>
+);
+
+// --- Motorizado Screens (M) ---
+const MotoAlertScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-purple-800 flex items-center"><Truck size={20} className="mr-2"/> Delivery</h1>
+            <span className="text-xs font-semibold text-purple-600 p-1 bg-purple-100 rounded">EN LÍNEA</span>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-purple-600 text-white p-5'}>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <Zap size={24} className="mr-2"/> ¡NUEVA ORDEN!
+                </h3>
+                <p className="text-sm mt-2">Tienes 30 segundos para aceptar la asignación.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-3">Detalles de la Ruta</h3>
+                <div className="space-y-3 text-sm">
+                    <div className="p-3 bg-slate-50 rounded-lg">
+                        <p className="font-semibold text-purple-600 flex items-center"><Package size={14} className="mr-1"/> Tarea:</p>
+                        <p className="text-slate-700 font-bold">RETIRO Y ENTREGA (Doble Punto)</p>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-lg">
+                        <p className="font-semibold text-slate-700 flex items-center"><MapPin size={14} className="mr-1"/> Distancia Total:</p>
+                        <p className="text-slate-700 font-bold">12.5 km</p>
+                    </div>
+                    <p className="text-2xl font-bold text-red-600 text-center pt-2 border-t">
+                        Ganancia Estimada: €12.60
+                    </p>
+                </div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-green-500 text-white mt-4'}>
+                Aceptar Ruta
+            </button>
+            <button className={AppStyles.button + ' bg-red-100 text-red-600 mt-3'}>
+                Rechazar
+            </button>
+        </div>
+    </>
+);
+
+const MotoRouteScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-purple-800 flex items-center"><MapPin size={20} className="mr-2"/> En Ruta</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-purple-500 text-white p-5'}>
+                <p className="text-sm font-light">Próximo Destino:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <Store size={24} className="mr-2"/> COMERCIO (Retiro)
+                </h3>
+                <p className="text-sm mt-2">Tiempo estimado: 8 min.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-3">Detalles del Retiro</h3>
+                <div className="space-y-3 text-sm">
+                    <div className="p-3 bg-purple-50 rounded-lg">
+                        <p className="font-semibold text-purple-600">Dirección de Retiro</p>
+                        <p className="text-slate-600">Av. Principal #45-12, Taller Rápido S.A.</p>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-lg">
+                        <p className="font-semibold text-slate-700">Producto a Recoger</p>
+                        <p className="text-slate-600">Faro Delantero Derecho (Toyota)</p>
+                    </div>
+                </div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-purple-600 text-white mt-4'}>
+                <Check size={16} className="inline mr-2"/> He Llegado al Comercio
+            </button>
+        </div>
+    </>
+);
+
+const MotoPickupConfirmScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-purple-800 flex items-center"><Camera size={20} className="mr-2"/> Retiro</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-yellow-500 text-white p-5'}>
+                <p className="text-sm font-light">Paso Crítico:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <Camera size={24} className="mr-2"/> VERIFICAR PRODUCTO
+                </h3>
+                <p className="text-sm mt-2">Tomar 3 fotos claras del repuesto antes de salir del comercio.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-3">Requisitos de Foto</h3>
+                <ul className="list-disc pl-5 text-sm space-y-1 text-slate-600">
+                    <li>Estado General (Sin daños visibles).</li>
+                    <li>Referencia o Código de Parte.</li>
+                    <li>Embalaje/Empaque.</li>
+                </ul>
+                <div className="mt-4 flex justify-center items-center h-24 border-2 border-dashed border-gray-300 rounded-lg text-gray-500">
+                    <Camera size={24} className="mr-2"/> Abrir Cámara
+                </div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-green-600 text-white mt-4'}>
+                Confirmar Fotos y Retiro
+            </button>
+        </div>
+    </>
+);
+
+const MotoDeliveryScreen = () => (
+    <>
+        <header className={AppStyles.header}>
+            <h1 className="text-xl font-bold text-purple-800 flex items-center"><Home size={20} className="mr-2"/> Entrega Final</h1>
+        </header>
+        <div className={AppStyles.body}>
+            <div className={AppStyles.card + ' bg-purple-500 text-white p-5'}>
+                <p className="text-sm font-light">Ubicación Actual:</p>
+                <h3 className="text-2xl font-extrabold flex items-center mt-1">
+                    <MapPin size={24} className="mr-2"/> EN DESTINO
+                </h3>
+                <p className="text-sm mt-2">El cliente está siendo notificado. Espera la confirmación de recepción.</p>
+            </div>
+            
+            <div className={AppStyles.card}>
+                <h3 className="text-lg font-bold text-slate-700 mb-3">Confirmación del Cliente</h3>
+                <p className="text-sm text-slate-600 mb-4">
+                    La aplicación del cliente ahora muestra la pantalla de confirmación.
+                </p>
+
+                <p className="text-lg font-extrabold text-blue-600 text-center">
+                    (Esperando confirmación...)
+                </p>
+                
+                <div className="border-t mt-4 pt-4">
+                    <p className="font-semibold text-green-600">Ganancia Liberada:</p>
+                    <p className="text-xl font-bold">€12.60 (Disponible para retiro)</p>
+                </div>
+            </div>
+
+            <button className={AppStyles.button + ' bg-gray-200 text-gray-700 mt-4'}>
+                Finalizar Tarea y Calificar Cliente
+            </button>
+        </div>
+    </>
+);
+
+
+// ====================================================================
+// 3. COMPONENTE PRINCIPAL (RENDERIZA EL FLUJO COMPLETO CON PESTAÑAS)
+// ====================================================================
+
+const App = () => {
+    // State para manejar la pestaña activa: 'client', 'merchant', 'driver'
+    const [activeTab, setActiveTab] = useState('client');
+
+    const renderFlow = () => {
+        switch (activeTab) {
+            case 'client':
+                return (
+                    <div className="flex flex-col items-center">
+                        <MobileFrame role="Cliente" step="C1: Registro Personal (Sin Vehículo ni Dirección)">
+                            <ClientRegisterScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Cliente" step="C2: Crear Solicitud (Dirección, Vehículo Completo y Repuesto)">
+                            <ClientOrderCreation />
+                        </MobileFrame>
+                        <MobileFrame role="Cliente" step="C3: Competencia / Elegir Mejor Oferta">
+                            <ClientCompetitionScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Cliente" step="C4: Pago (Escrow) y Seguridad">
+                            <ClientPaymentScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Cliente" step="C5: Confirmar Recepción / Liberación de Fondos">
+                            <ClientCompletionScreen />
+                        </MobileFrame>
+                    </div>
+                );
+            case 'merchant':
+                return (
+                    <div className="flex flex-col items-center">
+                        <MobileFrame role="Comercio" step="T1: Login / Registro (Similar a C1)">
+                            <ClientRegisterScreen /> {/* Usamos la misma pantalla base de login */}
+                        </MobileFrame>
+                        <MobileFrame role="Comercio" step="T2: Lista de Solicitudes Anónimas">
+                            <ComercioListScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Comercio" step="T3: Ofertar / Ajustar Precio">
+                            <ComercioOfferScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Comercio" step="T4: Venta Finalizada (Escrow Retenido)">
+                            <ComercioFinalizedScreen />
+                        </MobileFrame>
+                    </div>
+                );
+            case 'driver':
+                return (
+                    <div className="flex flex-col items-center">
+                         <MobileFrame role="Motorizado" step="M1: Login / Registro (Similar a C1)">
+                            <ClientRegisterScreen /> {/* Usamos la misma pantalla base de login */}
+                        </MobileFrame>
+                        <MobileFrame role="Motorizado" step="M2: Alerta de Ruta (Aceptar/Rechazar)">
+                            <MotoAlertScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Motorizado" step="M3: En Camino al Retiro (Comercio)">
+                            <MotoRouteScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Motorizado" step="M4: Confirmar Retiro (Toma de Fotos)">
+                            <MotoPickupConfirmScreen />
+                        </MobileFrame>
+                        <MobileFrame role="Motorizado" step="M5: Entrega Final (Esperando Confirmación)">
+                            <MotoDeliveryScreen />
+                        </MobileFrame>
+                    </div>
+                );
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <div className="bg-slate-50 min-h-screen p-8">
+            <div className="max-w-6xl mx-auto">
+                <header className="mb-8 text-center">
+                    <h1 className="text-3xl font-extrabold text-slate-800">Flujo Completo de Órdenes (Roles)</h1>
+                    <p className="text-slate-600 mt-2">Navegue por el ciclo completo de la orden para cada tipo de usuario.</p>
+                </header>
+
+                {/* --- Navegación de Pestañas --- */}
+                <div className="flex justify-center border-b border-gray-300 mb-8">
+                    <button 
+                        onClick={() => setActiveTab('client')} 
+                        className={AppStyles.tabButton(activeTab === 'client', 'blue')}
+                    >
+                        <User size={20} className="inline mr-2"/> Cliente (Comprador)
+                    </button>
+                    <button 
+                        onClick={() => setActiveTab('merchant')} 
+                        className={AppStyles.tabButton(activeTab === 'merchant', 'green')}
+                    >
+                        <Store size={20} className="inline mr-2"/> Comercio (Vendedor)
+                    </button>
+                    <button 
+                        onClick={() => setActiveTab('driver')} 
+                        className={AppStyles.tabButton(activeTab === 'driver', 'purple')}
+                    >
+                        <Truck size={20} className="inline mr-2"/> Motorizado (Delivery)
+                    </button>
+                </div>
+
+                {/* --- Contenido de las Pestañas --- */}
+                <div className="bg-white p-6 rounded-xl shadow-2xl min-h-[800px]">
+                    {renderFlow()}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default App;
